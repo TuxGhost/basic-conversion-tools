@@ -1,0 +1,81 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Show basic",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=basictoc"
+                ]
+            },
+            "args": [
+                "-f" ,"D:\\sources\\Commodore\\C64\\Basic\\Vijftigschild\\01.MijnComputer\\src\\main.bas"
+            ],
+            "cwd": "$${workspaceFolder}"
+        },
+         {
+            "name": "Show basic without number",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=basictoc"
+                ]
+            },
+            "args": [
+                "justbasic", "-f" ,"D:\\sources\\Commodore\\C64\\Basic\\Vijftigschild\\01.MijnComputer\\src\\main.bas"
+            ],
+            "cwd": "$${workspaceFolder}"
+        },
+         {
+            "name": "Show c source",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=basictoc"
+                ]
+            },
+            "args": [
+                "c", "-f" ,"D:\\sources\\Commodore\\C64\\Basic\\Vijftigschild\\01.MijnComputer\\src\\main.bas"
+            ],
+            "cwd": "$${workspaceFolder}"
+        },
+        {
+            "name": "write c source to main.c",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "run",
+                    "--bin=basictoc"
+                ]
+            },
+            "args": [
+                "c", "-f" ,"D:\\sources\\Commodore\\C64\\Basic\\Vijftigschild\\01.MijnComputer\\src\\main.bas",
+                "-o" , "main.c"
+            ],
+            "cwd": "$${workspaceFolder}"
+        },
+        {
+            "name": "Debug unit tests in executable 'basicvtotoc'",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--bin=basictoc"
+                ]
+            }
+        }
+    ]
+}

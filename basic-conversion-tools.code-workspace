@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"name": "basicvtotoc",
+			"path": "basicvtotoc"
+		}
+	],
+	"settings": {
+		"C_Cpp.codeAnalysis.clangTidy.path": "D:\\Tools\\llvm-mos\\bin\\clang-tidy.exe"
+	}
+}
