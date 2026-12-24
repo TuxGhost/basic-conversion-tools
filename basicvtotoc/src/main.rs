@@ -1,15 +1,13 @@
 use std::fs::{OpenOptions ,File};
-use std::io::{self,Write};
+use std::io::{Write};
 use std::env::{self};
-use std::collections::{HashMap, hash_map,HashSet};
-use std::{fs, option};
-
+use std::collections::{HashMap, HashSet};
 
 fn main(){    
     let mut dictionary = HashMap::new();    
     let args: Vec<String> = env::args().collect();    
     for i in (1..args.len()).step_by(1){        
-        if(args[i].starts_with('-')){
+        if args[i].starts_with('-'){
             dictionary.insert(args[i].clone(),args[i+1].clone());            
         }else{
             dictionary.insert(args[i].clone(), args[i].clone());            
@@ -57,8 +55,10 @@ fn process(commandos: HashMap<String,String>){
             for text in texts {
                 text_list.push(text);
             }
-            if libraries.contains(&library){
-                libraries.insert(library);
+            if !libraries.contains(&library){
+                if &library != &"" {
+                    libraries.insert(library);
+                }                
             }            
             output = true;
         }
@@ -71,14 +71,14 @@ fn process(commandos: HashMap<String,String>){
         // c-header files
         for library in libraries {
             if let Some(file) = outputfile.as_mut(){
-                writeln!(file,"include <{library}>");
+                let _ = writeln!(file,"#include <{library}>");
             }else{
-                println!("include <{library}")
+                println!("#include <{library}")
             }    
         }
         // main
         if let Some(file) = outputfile.as_mut(){
-            writeln!(file,"int main(void) {{");
+            let _ = writeln!(file,"int main(void) {{");
         }else{
             println!("int main(void) {{");
         }
@@ -86,24 +86,24 @@ fn process(commandos: HashMap<String,String>){
         // write number memory block
         let qty_n = number_list.len();
         if let Some(file) = outputfile.as_mut(){
-            writeln!(file,"int number[{qty_n}] {{");
+            let _ = writeln!(file,"int number[{qty_n}] = {{");
         }else{
-            println!("  int[] numbers[] {{");
+            println!("  int[] numbers[] = {{");
         }
-        for (i, number) in number_list.iter().enumerate() {
+        for (_, number) in number_list.iter().enumerate() {
             if let Some(file) = outputfile.as_mut(){                
-                write!(file," {number}");
+                let _ = write!(file," {number}");
             }else{
                 println!("  {number}");
             }   
         }
         if let Some(file) = outputfile.as_mut(){
-            writeln!(file,"  }}");
+           let _ = writeln!(file,"  }};");
         }else{
-            println!(" }}");
+            println!(" }};");
         }
          // write text memory block
-        let qty_t = text_list.len();
+        /*let qty_t = text_list.len();
         if let Some(file) = outputfile.as_mut(){
             writeln!(file,"string number[{qty_t}] {{");
         }else{
@@ -120,18 +120,18 @@ fn process(commandos: HashMap<String,String>){
             writeln!(file,"  }}");
         }else{
             println!(" }}");
-        }
+        }*/
         // write program logic
         for lijn in opcodes {            
             if let Some(file) = outputfile.as_mut(){
-                    writeln!(file,"{lijn}");
+                    let _ = writeln!(file,"{lijn}");
             }else{
                 println!("  {lijn}");
             }
         }
         // Write end statement
         if let Some(file) = outputfile.as_mut(){
-            writeln!(file,"}}");
+            let _ = writeln!(file,"}}");
         }else{
             println!("}}");
         }
@@ -139,21 +139,39 @@ fn process(commandos: HashMap<String,String>){
 
 }
 // Translate to basic without rownumbers
-fn translate_basic(sourceline: &str) -> (&str) {
+fn translate_basic(sourceline: &str) -> &str {
     let delen: Option<(&str, &str)> = sourceline.split_once(' ');
     let r = delen.map_or(sourceline, |(_, rest)| rest);
     return r;
 }
 // Translate to C line info
 fn translate_c(source_line: &str) -> (String,String, Vec<u8>,Vec<String>){
-    let mut numbers: Vec<u8> = Vec::new();
-    let mut texts: Vec<String> = Vec::new();
-    let c_line = String::from("// ") + &source_line;
-    let lib: String = "".to_string();
+    let numbers: Vec<u8> = Vec::new();
+    let texts: Vec<String> = Vec::new();
+    let mut c_line = String::from("// ") + &source_line;
+    let mut lib: String = "".to_string();
 
-    let words = source_line.split(" ");
-    for (i, value) in words.enumerate() {
-
-    }
+    //let mut words = source_line.split(" ");    
+    //let function = words.next();
+     if let Some((functionname,  rest)) = source_line.split_once(' '){
+        let result = match functionname  {
+            "PRINT" => tr_printf(rest),
+            "REM" => tr_rem(rest),
+            _ => ("/// ".to_string() + source_line,"".to_string())
+        };
+        c_line = result.0.clone();
+        lib = result.1.clone();
+     }
     (c_line,lib,numbers,texts)
+}
+
+fn tr_printf(line: &str) -> (String,String) {
+    let format = line.replace('"',"\\\"");
+    let fn1: String = "printf(\"".to_string() + &format + "\");";
+    
+    return (fn1 , "stdio.h".to_string())
+}
+fn tr_rem(line: &str) -> (String,String){    
+    let fn1: String = "//  ".to_string() + line;
+    return (fn1 , "".to_string())
 }
